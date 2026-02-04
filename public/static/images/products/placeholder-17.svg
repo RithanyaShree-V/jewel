@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" fill="none">
+  <rect width="400" height="500" fill="#1a1a1a"/>
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37"/>
+      <stop offset="50%" style="stop-color:#F4E4BA"/>
+      <stop offset="100%" style="stop-color:#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <!-- Brooch design -->
+  <polygon points="200,120 230,180 300,180 245,220 265,290 200,250 135,290 155,220 100,180 170,180" stroke="url(#goldGrad)" stroke-width="3" fill="none"/>
+  <circle cx="200" cy="200" r="30" fill="url(#goldGrad)" opacity="0.4"/>
+  <circle cx="200" cy="200" r="15" fill="url(#goldGrad)"/>
+  <text x="200" y="360" font-family="serif" font-size="22" fill="url(#goldGrad)" text-anchor="middle" font-style="italic">Diamond Brooch</text>
+  <text x="200" y="390" font-family="sans-serif" font-size="14" fill="#888" text-anchor="middle">Vedha Jewels</text>
+</svg>

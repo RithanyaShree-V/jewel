@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <rect width="600" height="400" fill="#1a1a1a"/>
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37"/>
+      <stop offset="50%" style="stop-color:#F4E4BA"/>
+      <stop offset="100%" style="stop-color:#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <!-- Dress/Lehenga silhouette -->
+  <ellipse cx="300" cy="80" rx="25" ry="12" stroke="url(#goldGrad)" stroke-width="2" fill="none"/>
+  <path d="M275 90 L270 150 L200 350 L400 350 L330 150 L325 90" stroke="url(#goldGrad)" stroke-width="3" fill="none"/>
+  <!-- Decorative elements -->
+  <ellipse cx="300" cy="160" rx="40" ry="12" stroke="url(#goldGrad)" stroke-width="1" opacity="0.6"/>
+  <path d="M230 220 C 270 250 330 250 370 220" stroke="url(#goldGrad)" stroke-width="1" opacity="0.5"/>
+  <path d="M215 280 C 260 310 340 310 385 280" stroke="url(#goldGrad)" stroke-width="1" opacity="0.5"/>
+  <!-- Sleeves -->
+  <path d="M270 150 L230 170 L225 220" stroke="url(#goldGrad)" stroke-width="2" fill="none"/>
+  <path d="M330 150 L370 170 L375 220" stroke="url(#goldGrad)" stroke-width="2" fill="none"/>
+  <text x="300" y="390" font-family="serif" font-size="20" fill="url(#goldGrad)" text-anchor="middle" font-style="italic">Boutique Clothing</text>
+</svg>

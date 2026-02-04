@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<section class="breadcrumb-section">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span class="separator"><i class="fas fa-chevron-right"></i></span>
+            <a href="{{ url_for('products') }}">Products</a>
+            <span class="separator"><i class="fas fa-chevron-right"></i></span>
+            <a href="{{ url_for('products', category=product.category) }}">{{ product.category }}</a>
+            <span class="separator"><i class="fas fa-chevron-right"></i></span>
+            <span class="current">{{ product.name }}</span>
+        </nav>
+    </div>
+</section>
+
+<!-- Product Detail Section -->
+<section class="section product-detail-section">
+    <div class="container">
+        <div class="product-detail-grid">
+            <!-- Product Images -->
+            <div class="product-gallery animate-fade-in">
+                <div class="gallery-main">
+                    <div class="product-badges">
+                        {% if product.is_new %}
+                        <span class="badge badge-new">New</span>
+                        {% endif %}
+                        {% if product.trending %}
+                        <span class="badge badge-trending">Trending</span>
+                        {% endif %}
+                    </div>
+                    <img src="{{ product.image }}" alt="{{ product.name }}" id="mainImage">
+                    <button class="gallery-zoom" onclick="openLightbox()">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                </div>
+                <div class="gallery-thumbs">
+                    <button class="thumb active" onclick="changeImage('{{ product.image }}', this)">
+                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                    </button>
+                    <button class="thumb" onclick="changeImage('{{ product.image }}', this)">
+                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                    </button>
+                    <button class="thumb" onclick="changeImage('{{ product.image }}', this)">
+                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                    </button>
+                    <button class="thumb" onclick="changeImage('{{ product.image }}', this)">
+                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Product Info -->
+            <div class="product-detail-info animate-fade-in" style="animation-delay: 0.2s;">
+                <span class="product-category-label">{{ product.category }}</span>
+                <h1 class="product-title">{{ product.name }}</h1>
+                
+                <div class="product-meta">
+                    <div class="product-rating">
+                        {% for i in range(5) %}
+                            {% if i < product.rating|int %}
+                            <i class="fas fa-star"></i>
+                            {% elif i < product.rating %}
+                            <i class="fas fa-star-half-alt"></i>
+                            {% else %}
+                            <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="rating-value">{{ product.rating }}</span>
+                        <span class="rating-count">(24 Reviews)</span>
+                    </div>
+                    <span class="product-sku">SKU: VJ-{{ "%04d"|format(product.id) }}</span>
+                </div>
+                
+                <div class="product-price-block">
+                    <span class="current-price">₹{{ "{:,.2f}".format(product.price) }}</span>
+                    <span class="price-note">Inclusive of all taxes</span>
+                </div>
+                
+                <div class="product-description">
+                    <p>{{ product.description }}</p>
+                </div>
+                
+                <div class="product-details-list">
+                    <div class="detail-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Premium Quality Materials</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Handcrafted by Master Artisans</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Certificate of Authenticity Included</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Elegant Gift Packaging</span>
+                    </div>
+                </div>
+                
+                <!-- Quantity and Add to Cart -->
+                <div class="product-actions-block">
+                    <div class="quantity-selector">
+                        <label>Quantity:</label>
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="decrementQuantity()" aria-label="Decrease quantity">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" id="productQuantity" value="1" min="1" max="10" readonly>
+                            <button class="qty-btn" onclick="incrementQuantity()" aria-label="Increase quantity">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="stock-status in-stock">
+                        <i class="fas fa-check-circle"></i>
+                        <span>In Stock ({{ product.stock }} available)</span>
+                    </div>
+                </div>
+                
+                <div class="product-buttons">
+                    <button class="btn btn-primary btn-lg add-to-cart" 
+                            onclick="addToCartWithQuantity({{ product.id }})">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Add to Cart</span>
+                    </button>
+                    <button class="btn btn-outline btn-lg wishlist-btn-large {% if is_in_wishlist %}active{% endif %}" 
+                            onclick="toggleWishlist({{ product.id }})"
+                            id="wishlistBtn">
+                        <i class="{% if is_in_wishlist %}fas{% else %}far{% endif %} fa-heart"></i>
+                        <span>{% if is_in_wishlist %}In Wishlist{% else %}Add to Wishlist{% endif %}</span>
+                    </button>
+                </div>
+                
+                <!-- Additional Info -->
+                <div class="product-extra-info">
+                    <div class="info-item">
+                        <i class="fas fa-truck"></i>
+                        <div>
+                            <strong>Free Shipping</strong>
+                            <p>On orders above ₹5,000</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-undo"></i>
+                        <div>
+                            <strong>Easy Returns</strong>
+                            <p>7-day return policy</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <strong>Secure Payment</strong>
+                            <p>100% secure checkout</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Share -->
+                <div class="product-share">
+                    <span>Share:</span>
+                    <div class="share-links">
+                        <a href="#" class="share-link" aria-label="Share on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="share-link" aria-label="Share on Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="share-link" aria-label="Share on Pinterest">
+                            <i class="fab fa-pinterest-p"></i>
+                        </a>
+                        <a href="#" class="share-link" aria-label="Share on WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Tabs -->
+        <div class="product-tabs animate-on-scroll">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="description">Description</button>
+                <button class="tab-btn" data-tab="details">Details</button>
+                <button class="tab-btn" data-tab="reviews">Reviews</button>
+                <button class="tab-btn" data-tab="shipping">Shipping</button>
+            </div>
+            
+            <div class="tabs-content">
+                <div class="tab-panel active" id="description">
+                    <h3>Product Description</h3>
+                    <p>{{ product.description }}</p>
+                    <p>
+                        At Vedha Jewels, we take pride in creating pieces that celebrate the rich heritage 
+                        of Indian craftsmanship while embracing contemporary design sensibilities. Each item 
+                        in our collection is meticulously handcrafted by skilled artisans who have inherited 
+                        their craft through generations.
+                    </p>
+                    <p>
+                        This exquisite piece showcases the finest materials and techniques, ensuring that 
+                        you receive not just a product, but a work of art that will be treasured for years 
+                        to come.
+                    </p>
+                </div>
+                
+                <div class="tab-panel" id="details">
+                    <h3>Product Details</h3>
+                    <table class="details-table">
+                        <tr>
+                            <th>SKU</th>
+                            <td>VJ-{{ "%04d"|format(product.id) }}</td>
+                        </tr>
+                        <tr>
+                            <th>Category</th>
+                            <td>{{ product.category }}</td>
+                        </tr>
+                        <tr>
+                            <th>Material</th>
+                            <td>Premium Quality</td>
+                        </tr>
+                        <tr>
+                            <th>Craftsmanship</th>
+                            <td>Handcrafted</td>
+                        </tr>
+                        <tr>
+                            <th>Origin</th>
+                            <td>India</td>
+                        </tr>
+                        <tr>
+                            <th>Care</th>
+                            <td>Store in a cool, dry place. Avoid direct sunlight.</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="tab-panel" id="reviews">
+                    <h3>Customer Reviews</h3>
+                    <div class="reviews-summary">
+                        <div class="rating-overview">
+                            <span class="big-rating">{{ product.rating }}</span>
+                            <div class="rating-stars">
+                                {% for i in range(5) %}
+                                    {% if i < product.rating|int %}
+                                    <i class="fas fa-star"></i>
+                                    {% elif i < product.rating %}
+                                    <i class="fas fa-star-half-alt"></i>
+                                    {% else %}
+                                    <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span>Based on 24 reviews</span>
+                        </div>
+                    </div>
+                    
+                    <div class="reviews-list">
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="reviewer-avatar">S</div>
+                                <div class="reviewer-info">
+                                    <h4>Sneha Patel</h4>
+                                    <span class="review-date">January 15, 2026</span>
+                                </div>
+                                <div class="review-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <p class="review-text">
+                                Absolutely beautiful piece! The craftsmanship is exceptional and it looks 
+                                even better in person. Arrived in gorgeous packaging. Highly recommend!
+                            </p>
+                        </div>
+                        
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="reviewer-avatar">M</div>
+                                <div class="reviewer-info">
+                                    <h4>Meera Krishnan</h4>
+                                    <span class="review-date">January 10, 2026</span>
+                                </div>
+                                <div class="review-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                            <p class="review-text">
+                                Great quality and fast delivery. The product matches the description 
+                                perfectly. Will definitely shop here again!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-panel" id="shipping">
+                    <h3>Shipping Information</h3>
+                    <div class="shipping-info">
+                        <div class="shipping-item">
+                            <i class="fas fa-truck"></i>
+                            <div>
+                                <h4>Free Standard Shipping</h4>
+                                <p>On all orders above ₹5,000. Delivery within 5-7 business days.</p>
+                            </div>
+                        </div>
+                        <div class="shipping-item">
+                            <i class="fas fa-shipping-fast"></i>
+                            <div>
+                                <h4>Express Shipping</h4>
+                                <p>₹299 for delivery within 2-3 business days.</p>
+                            </div>
+                        </div>
+                        <div class="shipping-item">
+                            <i class="fas fa-globe-asia"></i>
+                            <div>
+                                <h4>International Shipping</h4>
+                                <p>Available to select countries. Contact us for rates.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Products -->
+{% if related_products %}
+<section class="section related-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">You May Also Like</span>
+            <h2 class="section-title">Related Products</h2>
+        </div>
+        
+        <div class="products-grid four-cols">
+            {% for product in related_products %}
+            <div class="product-card animate-on-scroll" data-delay="{{ loop.index0 * 100 }}">
+                <div class="product-image">
+                    <div class="product-badges">
+                        {% if product.is_new %}
+                        <span class="badge badge-new">New</span>
+                        {% endif %}
+                        {% if product.trending %}
+                        <span class="badge badge-trending">Trending</span>
+                        {% endif %}
+                    </div>
+                    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                    <div class="product-overlay">
+                        <div class="product-actions">
+                            <button class="action-btn wishlist-btn" 
+                                    onclick="toggleWishlist({{ product.id }})"
+                                    aria-label="Add to wishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                               class="action-btn view-btn"
+                               aria-label="View product">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <button class="action-btn cart-btn" 
+                                    onclick="addToCart({{ product.id }})"
+                                    aria-label="Add to cart">
+                                <i class="fas fa-shopping-bag"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-name">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                            {{ product.name }}
+                        </a>
+                    </h3>
+                    <div class="product-price">
+                        <span class="price">₹{{ "{:,.2f}".format(product.price) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" aria-label="Close lightbox">
+        <i class="fas fa-times"></i>
+    </button>
+    <img src="{{ product.image }}" alt="{{ product.name }}" id="lightboxImage">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize product detail page
+    document.addEventListener('DOMContentLoaded', function() {
+        initProductTabs();
+    });
+    
+    // Quantity controls
+    function incrementQuantity() {
+        const input = document.getElementById('productQuantity');
+        if (parseInt(input.value) < 10) {
+            input.value = parseInt(input.value) + 1;
+        }
+    }
+    
+    function decrementQuantity() {
+        const input = document.getElementById('productQuantity');
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+    
+    // Add to cart with quantity
+    function addToCartWithQuantity(productId) {
+        const quantity = parseInt(document.getElementById('productQuantity').value);
+        addToCart(productId, quantity);
+    }
+    
+    // Image gallery
+    function changeImage(src, thumb) {
+        document.getElementById('mainImage').src = src;
+        document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+    }
+    
+    // Lightbox
+    function openLightbox() {
+        document.getElementById('lightbox').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    // Product tabs
+    function initProductTabs() {
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+    }
+</script>
+{% endblock %}

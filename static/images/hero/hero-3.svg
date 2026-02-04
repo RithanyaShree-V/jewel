@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 800" fill="none">
+  <rect width="1920" height="800" fill="#0a0805"/>
+  <defs>
+    <linearGradient id="goldGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37"/>
+      <stop offset="50%" style="stop-color:#F4E4BA"/>
+      <stop offset="100%" style="stop-color:#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <!-- Fabric drape effect -->
+  <path d="M0 300 Q 480 200 960 400 Q 1440 600 1920 300 L 1920 800 L 0 800 Z" fill="url(#goldGrad3)" opacity="0.1"/>
+  <path d="M0 350 Q 480 250 960 450 Q 1440 650 1920 350" stroke="url(#goldGrad3)" stroke-width="2" fill="none" opacity="0.5"/>
+  <!-- Stars/sparkles -->
+  <polygon points="300,200 305,215 320,215 310,225 315,240 300,230 285,240 290,225 280,215 295,215" fill="url(#goldGrad3)"/>
+  <polygon points="1620,150 1625,165 1640,165 1630,175 1635,190 1620,180 1605,190 1610,175 1600,165 1615,165" fill="url(#goldGrad3)"/>
+  <polygon points="500,500 503,510 515,510 507,517 510,527 500,520 490,527 493,517 485,510 497,510" fill="url(#goldGrad3)" opacity="0.7"/>
+  <polygon points="1400,450 1403,460 1415,460 1407,467 1410,477 1400,470 1390,477 1393,467 1385,460 1397,460" fill="url(#goldGrad3)" opacity="0.7"/>
+  <!-- Elegant border -->
+  <rect x="60" y="60" width="1800" height="680" stroke="url(#goldGrad3)" stroke-width="1" fill="none" rx="10" opacity="0.3"/>
+</svg>

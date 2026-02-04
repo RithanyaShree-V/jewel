@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header page-header-sm">
+    <div class="page-header-bg"></div>
+    <div class="page-header-overlay"></div>
+    <div class="container">
+        <div class="page-header-content">
+            <h1 class="page-title">Shopping Cart</h1>
+            <nav class="breadcrumb">
+                <a href="{{ url_for('home') }}">Home</a>
+                <span class="separator"><i class="fas fa-chevron-right"></i></span>
+                <span class="current">Cart</span>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<!-- Cart Section -->
+<section class="section cart-section">
+    <div class="container">
+        {% if cart_items %}
+        <div class="cart-layout">
+            <!-- Cart Items -->
+            <div class="cart-items-container">
+                <div class="cart-header">
+                    <h2>Your Cart Items</h2>
+                    <span class="cart-count-label">{{ cart_items|length }} item(s)</span>
+                </div>
+                
+                <div class="cart-items" id="cartItems">
+                    {% for product_id, item in cart_items.items() %}
+                    <div class="cart-item" data-id="{{ product_id }}">
+                        <div class="cart-item-image">
+                            <img src="{{ item.image }}" alt="{{ item.name }}">
+                        </div>
+                        <div class="cart-item-details">
+                            <h3 class="cart-item-name">
+                                <a href="{{ url_for('product_detail', product_id=item.id) }}">
+                                    {{ item.name }}
+                                </a>
+                            </h3>
+                            <span class="cart-item-sku">SKU: VJ-{{ "%04d"|format(item.id) }}</span>
+                            <div class="cart-item-price-mobile">
+                                ₹{{ "{:,.2f}".format(item.price) }}
+                            </div>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <div class="quantity-controls">
+                                <button class="qty-btn" 
+                                        onclick="updateCartQuantity('{{ product_id }}', {{ item.quantity - 1 }})"
+                                        aria-label="Decrease quantity">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" 
+                                       value="{{ item.quantity }}" 
+                                       min="1" 
+                                       max="10" 
+                                       readonly
+                                       class="qty-input">
+                                <button class="qty-btn" 
+                                        onclick="updateCartQuantity('{{ product_id }}', {{ item.quantity + 1 }})"
+                                        aria-label="Increase quantity">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="cart-item-price">
+                            <span class="unit-price">₹{{ "{:,.2f}".format(item.price) }}</span>
+                        </div>
+                        <div class="cart-item-total">
+                            <span class="total-price">₹{{ "{:,.2f}".format(item.price * item.quantity) }}</span>
+                        </div>
+                        <button class="cart-item-remove" 
+                                onclick="removeFromCart('{{ product_id }}')"
+                                aria-label="Remove item">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="cart-actions">
+                    <a href="{{ url_for('products') }}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Continue Shopping
+                    </a>
+                    <button class="btn btn-outline" onclick="clearCart()">
+                        <i class="fas fa-trash-alt"></i>
+                        Clear Cart
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Cart Summary -->
+            <div class="cart-summary">
+                <div class="summary-card">
+                    <h3 class="summary-title">Order Summary</h3>
+                    
+                    <div class="summary-rows">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="cartSubtotal">₹{{ "{:,.2f}".format(total) }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span class="free-shipping">
+                                {% if total >= 5000 %}
+                                <span class="text-gold">FREE</span>
+                                {% else %}
+                                ₹299.00
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax (GST 18%)</span>
+                            <span id="cartTax">₹{{ "{:,.2f}".format(total * 0.18) }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span id="cartTotal">
+                            {% if total >= 5000 %}
+                            ₹{{ "{:,.2f}".format(total * 1.18) }}
+                            {% else %}
+                            ₹{{ "{:,.2f}".format(total * 1.18 + 299) }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    {% if total < 5000 %}
+                    <div class="shipping-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Add ₹{{ "{:,.2f}".format(5000 - total) }} more for FREE shipping!</span>
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg btn-block">
+                        <span>Proceed to Checkout</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    
+                    <div class="secure-checkout">
+                        <i class="fas fa-lock"></i>
+                        <span>Secure Checkout</span>
+                    </div>
+                    
+                    <div class="payment-methods">
+                        <span>We Accept:</span>
+                        <div class="payment-icons">
+                            <i class="fab fa-cc-visa"></i>
+                            <i class="fab fa-cc-mastercard"></i>
+                            <i class="fab fa-cc-amex"></i>
+                            <i class="fab fa-cc-paypal"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Promo Code -->
+                <div class="promo-card">
+                    <h4>Have a Promo Code?</h4>
+                    <form class="promo-form" onsubmit="applyPromoCode(event)">
+                        <input type="text" placeholder="Enter code" id="promoCode">
+                        <button type="submit" class="btn btn-outline">Apply</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="empty-cart">
+            <div class="empty-cart-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h2>Your Cart is Empty</h2>
+            <p>Looks like you haven't added anything to your cart yet.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+                <span>Start Shopping</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- You May Also Like -->
+<section class="section suggestions-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">Recommendations</span>
+            <h2 class="section-title">You May Also Like</h2>
+        </div>
+        
+        <div class="products-grid four-cols" id="suggestionsGrid">
+            <!-- Products will be loaded dynamically -->
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update cart quantity
+    function updateCartQuantity(productId, quantity) {
+        if (quantity < 1) {
+            removeFromCart(productId);
+            return;
+        }
+        
+        fetch('/api/cart/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, quantity: quantity })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+    
+    // Remove from cart
+    function removeFromCart(productId) {
+        fetch('/api/cart/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Item removed from cart', 'success');
+                location.reload();
+            }
+        });
+    }
+    
+    // Clear cart
+    function clearCart() {
+        if (confirm('Are you sure you want to clear your cart?')) {
+            const cartItems = document.querySelectorAll('.cart-item');
+            const promises = Array.from(cartItems).map(item => {
+                const productId = item.dataset.id;
+                return fetch('/api/cart/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_id: productId })
+                });
+            });
+            
+            Promise.all(promises).then(() => {
+                location.reload();
+            });
+        }
+    }
+    
+    // Apply promo code (mock)
+    function applyPromoCode(event) {
+        event.preventDefault();
+        const code = document.getElementById('promoCode').value;
+        if (code.toUpperCase() === 'VEDHA10') {
+            showToast('Promo code applied! 10% discount added.', 'success');
+        } else {
+            showToast('Invalid promo code', 'error');
+        }
+    }
+</script>
+{% endblock %}

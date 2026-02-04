@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <rect width="600" height="400" fill="#1a1a1a"/>
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37"/>
+      <stop offset="50%" style="stop-color:#F4E4BA"/>
+      <stop offset="100%" style="stop-color:#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <!-- Jewellery elements -->
+  <circle cx="200" cy="200" r="80" stroke="url(#goldGrad)" stroke-width="3" fill="none"/>
+  <circle cx="200" cy="200" r="60" stroke="url(#goldGrad)" stroke-width="2" fill="none" opacity="0.6"/>
+  <polygon points="200,130 220,175 270,175 230,205 245,255 200,225 155,255 170,205 130,175 180,175" fill="url(#goldGrad)" opacity="0.8"/>
+  <!-- Necklace chain -->
+  <path d="M100 350 Q 200 280 300 350 Q 400 420 500 350" stroke="url(#goldGrad)" stroke-width="3" fill="none"/>
+  <circle cx="300" cy="320" r="20" fill="url(#goldGrad)"/>
+  <text x="300" y="380" font-family="serif" font-size="20" fill="url(#goldGrad)" text-anchor="middle" font-style="italic">Fancy Jewellery</text>
+</svg>

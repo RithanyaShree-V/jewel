@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Collections{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="page-header-bg"></div>
+    <div class="page-header-overlay"></div>
+    <div class="container">
+        <div class="page-header-content">
+            <h1 class="page-title">Our Collections</h1>
+            <nav class="breadcrumb">
+                <a href="{{ url_for('home') }}">Home</a>
+                <span class="separator"><i class="fas fa-chevron-right"></i></span>
+                <span class="current">Products</span>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section class="section products-section">
+    <div class="container">
+        <div class="products-layout">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar" id="filtersSidebar">
+                <div class="filters-header">
+                    <h3>Filters</h3>
+                    <button class="filters-close" id="filtersClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Search -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Search</h4>
+                    <form class="search-form" id="searchForm" action="{{ url_for('products') }}" method="GET">
+                        <div class="search-input-group">
+                            <input type="text" 
+                                   name="search" 
+                                   placeholder="Search products..." 
+                                   value="{{ search_query }}"
+                                   id="searchInput">
+                            <button type="submit" aria-label="Search">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Categories -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Categories</h4>
+                    <ul class="filter-list">
+                        {% for cat in categories %}
+                        <li>
+                            <a href="{{ url_for('products', category=cat) }}" 
+                               class="filter-link {% if current_category == cat %}active{% endif %}">
+                                <span class="filter-radio {% if current_category == cat %}checked{% endif %}"></span>
+                                <span>{{ cat if cat != 'all' else 'All Products' }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <!-- Price Range -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Price Range</h4>
+                    <div class="price-range">
+                        <input type="range" 
+                               id="priceRange" 
+                               min="0" 
+                               max="100000" 
+                               value="100000"
+                               class="price-slider">
+                        <div class="price-values">
+                            <span>₹0</span>
+                            <span id="priceValue">₹1,00,000</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Filters -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Quick Filters</h4>
+                    <div class="quick-filters">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="filterNew" onchange="applyQuickFilter()">
+                            <span class="checkmark"></span>
+                            New Arrivals
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="filterTrending" onchange="applyQuickFilter()">
+                            <span class="checkmark"></span>
+                            Trending
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="filterFeatured" onchange="applyQuickFilter()">
+                            <span class="checkmark"></span>
+                            Featured
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-outline btn-block" onclick="clearFilters()">
+                    <i class="fas fa-undo"></i>
+                    Clear All Filters
+                </button>
+            </aside>
+            
+            <!-- Products Grid -->
+            <div class="products-main">
+                <!-- Toolbar -->
+                <div class="products-toolbar">
+                    <div class="toolbar-left">
+                        <button class="filter-toggle" id="filterToggle">
+                            <i class="fas fa-sliders-h"></i>
+                            Filters
+                        </button>
+                        <span class="products-count">
+                            <span id="productsCount">{{ products|length }}</span> Products
+                        </span>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="sort-dropdown">
+                            <label for="sortSelect">Sort by:</label>
+                            <select id="sortSelect" onchange="sortProducts()">
+                                <option value="featured">Featured</option>
+                                <option value="newest">Newest</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="name">Name</option>
+                            </select>
+                        </div>
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="grid" aria-label="Grid view">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button class="view-btn" data-view="list" aria-label="List view">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Products Grid Container -->
+                <div class="products-grid-container" id="productsContainer">
+                    {% if products %}
+                    <div class="products-grid" id="productsGrid">
+                        {% for product in products %}
+                        <div class="product-card" 
+                             data-id="{{ product.id }}"
+                             data-category="{{ product.category }}"
+                             data-price="{{ product.price }}"
+                             data-name="{{ product.name }}"
+                             data-new="{{ product.is_new|lower }}"
+                             data-trending="{{ product.trending|lower }}"
+                             data-featured="{{ product.featured|lower }}">
+                            <div class="product-image">
+                                <div class="product-badges">
+                                    {% if product.is_new %}
+                                    <span class="badge badge-new">New</span>
+                                    {% endif %}
+                                    {% if product.trending %}
+                                    <span class="badge badge-trending">Trending</span>
+                                    {% endif %}
+                                </div>
+                                <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                                <div class="product-overlay">
+                                    <div class="product-actions">
+                                        <button class="action-btn wishlist-btn" 
+                                                onclick="toggleWishlist({{ product.id }})"
+                                                aria-label="Add to wishlist">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                        <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                                           class="action-btn view-btn"
+                                           aria-label="View product">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button class="action-btn cart-btn" 
+                                                onclick="addToCart({{ product.id }})"
+                                                aria-label="Add to cart">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <span class="product-category">{{ product.category }}</span>
+                                <h3 class="product-name">
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                                        {{ product.name }}
+                                    </a>
+                                </h3>
+                                <div class="product-rating">
+                                    {% for i in range(5) %}
+                                        {% if i < product.rating|int %}
+                                        <i class="fas fa-star"></i>
+                                        {% elif i < product.rating %}
+                                        <i class="fas fa-star-half-alt"></i>
+                                        {% else %}
+                                        <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span>({{ product.rating }})</span>
+                                </div>
+                                <div class="product-price">
+                                    <span class="price">₹{{ "{:,.2f}".format(product.price) }}</span>
+                                </div>
+                                <p class="product-description">{{ product.description[:100] }}...</p>
+                                <button class="btn btn-primary btn-sm add-to-cart-btn" 
+                                        onclick="addToCart({{ product.id }})">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="no-products">
+                        <div class="no-products-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>No Products Found</h3>
+                        <p>We couldn't find any products matching your criteria.</p>
+                        <a href="{{ url_for('products') }}" class="btn btn-primary">
+                            View All Products
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Loading Shimmer -->
+                <div class="loading-grid" id="loadingGrid" style="display: none;">
+                    {% for i in range(6) %}
+                    <div class="shimmer-card">
+                        <div class="shimmer-image shimmer"></div>
+                        <div class="shimmer-content">
+                            <div class="shimmer-text shimmer"></div>
+                            <div class="shimmer-text short shimmer"></div>
+                            <div class="shimmer-price shimmer"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Store all products data for client-side filtering
+    const allProducts = [
+        {% for product in products %}
+        {
+            id: {{ product.id }},
+            name: "{{ product.name }}",
+            price: {{ product.price }},
+            category: "{{ product.category }}",
+            description: "{{ product.description|replace('"', '\\"') }}",
+            image: "{{ product.image }}",
+            rating: {{ product.rating }},
+            is_new: {{ 'true' if product.is_new else 'false' }},
+            trending: {{ 'true' if product.trending else 'false' }},
+            featured: {{ 'true' if product.featured else 'false' }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    // Initialize products page
+    document.addEventListener('DOMContentLoaded', function() {
+        initProductsPage();
+    });
+</script>
+{% endblock %}

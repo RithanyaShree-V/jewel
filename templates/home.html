@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" id="hero">
+    <div class="hero-carousel">
+        <!-- Slide 1 -->
+        <div class="hero-slide active" data-slide="1">
+            <div class="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-text animate-fade-up">
+                    <span class="hero-subtitle">Welcome to</span>
+                    <h1 class="hero-title">VEDHA JEWELS</h1>
+                    <p class="hero-tagline">Elegance in Every Detail</p>
+                    <p class="hero-description">
+                        Discover our exquisite collection of handcrafted jewellery and 
+                        designer boutique clothing, where tradition meets contemporary elegance.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{{ url_for('products', category='Fancy Jewellery') }}" class="btn btn-primary">
+                            <span>Explore Jewellery</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{{ url_for('products', category='Boutique Clothing') }}" class="btn btn-outline">
+                            <span>View Clothing</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 2 -->
+        <div class="hero-slide" data-slide="2">
+            <div class="hero-bg hero-bg-2"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-text animate-fade-up">
+                    <span class="hero-subtitle">New Collection</span>
+                    <h1 class="hero-title">BRIDAL ELEGANCE</h1>
+                    <p class="hero-tagline">For Your Special Day</p>
+                    <p class="hero-description">
+                        Discover our exclusive bridal collection featuring 
+                        magnificent Kundan, Polki, and traditional heritage pieces.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{{ url_for('products') }}" class="btn btn-primary">
+                            <span>Shop Bridal</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 3 -->
+        <div class="hero-slide" data-slide="3">
+            <div class="hero-bg hero-bg-3"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-text animate-fade-up">
+                    <span class="hero-subtitle">Handcrafted</span>
+                    <h1 class="hero-title">ARTISAN COLLECTION</h1>
+                    <p class="hero-tagline">Tradition Meets Modernity</p>
+                    <p class="hero-description">
+                        Each piece tells a story of master craftsmanship, 
+                        passed down through generations of skilled artisans.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{{ url_for('about') }}" class="btn btn-outline">
+                            <span>Our Story</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Carousel Controls -->
+    <div class="hero-controls">
+        <button class="hero-arrow hero-prev" id="heroPrev" aria-label="Previous slide">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="hero-dots">
+            <button class="hero-dot active" data-slide="1" aria-label="Go to slide 1"></button>
+            <button class="hero-dot" data-slide="2" aria-label="Go to slide 2"></button>
+            <button class="hero-dot" data-slide="3" aria-label="Go to slide 3"></button>
+        </div>
+        <button class="hero-arrow hero-next" id="heroNext" aria-label="Next slide">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+    
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <h3>Premium Quality</h3>
+                <p>Only the finest materials and gemstones in every piece</p>
+            </div>
+            <div class="feature-card animate-on-scroll" data-delay="100">
+                <div class="feature-icon">
+                    <i class="fas fa-hand-sparkles"></i>
+                </div>
+                <h3>Handcrafted</h3>
+                <p>Artisan-made pieces with meticulous attention to detail</p>
+            </div>
+            <div class="feature-card animate-on-scroll" data-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <h3>Certified</h3>
+                <p>All jewellery comes with authenticity certification</p>
+            </div>
+            <div class="feature-card animate-on-scroll" data-delay="300">
+                <div class="feature-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h3>Free Shipping</h3>
+                <p>Complimentary delivery on orders above ₹5000</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="section featured-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">Curated Selection</span>
+            <h2 class="section-title">Featured Collection</h2>
+            <p class="section-description">
+                Discover our most coveted pieces, handpicked for their exceptional 
+                craftsmanship and timeless appeal.
+            </p>
+        </div>
+        
+        <div class="products-grid">
+            {% for product in featured_products %}
+            <div class="product-card animate-on-scroll" data-delay="{{ loop.index0 * 100 }}">
+                <div class="product-image">
+                    <div class="product-badges">
+                        {% if product.is_new %}
+                        <span class="badge badge-new">New</span>
+                        {% endif %}
+                        {% if product.trending %}
+                        <span class="badge badge-trending">Trending</span>
+                        {% endif %}
+                    </div>
+                    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                    <div class="product-overlay">
+                        <div class="product-actions">
+                            <button class="action-btn wishlist-btn" 
+                                    onclick="toggleWishlist({{ product.id }})"
+                                    aria-label="Add to wishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                               class="action-btn view-btn"
+                               aria-label="View product">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <button class="action-btn cart-btn" 
+                                    onclick="addToCart({{ product.id }})"
+                                    aria-label="Add to cart">
+                                <i class="fas fa-shopping-bag"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-name">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                            {{ product.name }}
+                        </a>
+                    </h3>
+                    <div class="product-rating">
+                        {% for i in range(5) %}
+                            {% if i < product.rating|int %}
+                            <i class="fas fa-star"></i>
+                            {% elif i < product.rating %}
+                            <i class="fas fa-star-half-alt"></i>
+                            {% else %}
+                            <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span>({{ product.rating }})</span>
+                    </div>
+                    <div class="product-price">
+                        <span class="price">₹{{ "{:,.2f}".format(product.price) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="section-cta animate-on-scroll">
+            <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+                <span>View All Products</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section categories-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">Browse By</span>
+            <h2 class="section-title">Our Categories</h2>
+        </div>
+        
+        <div class="categories-grid">
+            <a href="{{ url_for('products', category='Fancy Jewellery') }}" class="category-card category-jewellery animate-on-scroll">
+                <div class="category-overlay"></div>
+                <div class="category-content">
+                    <span class="category-icon"><i class="fas fa-gem"></i></span>
+                    <h3>Fancy Jewellery</h3>
+                    <p>Exquisite pieces for every occasion</p>
+                    <span class="category-link">
+                        Explore <i class="fas fa-arrow-right"></i>
+                    </span>
+                </div>
+            </a>
+            <a href="{{ url_for('products', category='Boutique Clothing') }}" class="category-card category-clothing animate-on-scroll" data-delay="100">
+                <div class="category-overlay"></div>
+                <div class="category-content">
+                    <span class="category-icon"><i class="fas fa-tshirt"></i></span>
+                    <h3>Boutique Clothing</h3>
+                    <p>Designer wear for the discerning</p>
+                    <span class="category-link">
+                        Explore <i class="fas fa-arrow-right"></i>
+                    </span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals Carousel -->
+<section class="section arrivals-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">Just In</span>
+            <h2 class="section-title">New Arrivals</h2>
+            <p class="section-description">
+                Be the first to explore our latest additions, fresh from our artisan workshops.
+            </p>
+        </div>
+        
+        <div class="arrivals-carousel-container">
+            <button class="carousel-arrow carousel-prev" id="arrivalsPrev" aria-label="Previous">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            
+            <div class="arrivals-carousel" id="arrivalsCarousel">
+                <div class="arrivals-track" id="arrivalsTrack">
+                    {% for product in new_arrivals %}
+                    <div class="arrival-card">
+                        <div class="product-card">
+                            <div class="product-image">
+                                <div class="product-badges">
+                                    <span class="badge badge-new">New</span>
+                                </div>
+                                <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                                <div class="product-overlay">
+                                    <div class="product-actions">
+                                        <button class="action-btn wishlist-btn" 
+                                                onclick="toggleWishlist({{ product.id }})"
+                                                aria-label="Add to wishlist">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                        <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                                           class="action-btn view-btn"
+                                           aria-label="View product">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button class="action-btn cart-btn" 
+                                                onclick="addToCart({{ product.id }})"
+                                                aria-label="Add to cart">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <span class="product-category">{{ product.category }}</span>
+                                <h3 class="product-name">
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                                        {{ product.name }}
+                                    </a>
+                                </h3>
+                                <div class="product-price">
+                                    <span class="price">₹{{ "{:,.2f}".format(product.price) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <button class="carousel-arrow carousel-next" id="arrivalsNext" aria-label="Next">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Trending Section -->
+<section class="section trending-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">Popular Now</span>
+            <h2 class="section-title">Trending Pieces</h2>
+        </div>
+        
+        <div class="trending-grid">
+            {% for product in trending_products[:4] %}
+            <div class="trending-card animate-on-scroll" data-delay="{{ loop.index0 * 100 }}">
+                <div class="trending-image">
+                    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                    <div class="trending-overlay">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+                <div class="trending-info">
+                    <span class="trending-number">#{{ loop.index }}</span>
+                    <div class="trending-details">
+                        <h4>{{ product.name }}</h4>
+                        <span class="trending-price">₹{{ "{:,.2f}".format(product.price) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Testimonial Section -->
+<section class="section testimonial-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-subtitle">What Our Clients Say</span>
+            <h2 class="section-title">Testimonials</h2>
+        </div>
+        
+        <div class="testimonials-grid">
+            <div class="testimonial-card animate-on-scroll">
+                <div class="testimonial-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">
+                    "The Kundan bridal set I purchased was absolutely stunning. 
+                    The craftsmanship exceeded my expectations, and it was the 
+                    perfect choice for my wedding day."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">P</div>
+                    <div class="author-info">
+                        <h4>Priya Sharma</h4>
+                        <span>Mumbai</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card animate-on-scroll" data-delay="100">
+                <div class="testimonial-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">
+                    "Vedha Jewels has become my go-to for all festive occasions. 
+                    Their Banarasi sarees are authentic and the quality is unmatched. 
+                    Highly recommended!"
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">A</div>
+                    <div class="author-info">
+                        <h4>Ananya Reddy</h4>
+                        <span>Hyderabad</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card animate-on-scroll" data-delay="200">
+                <div class="testimonial-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <p class="testimonial-text">
+                    "The diamond necklace I bought for my anniversary was exactly 
+                    as pictured. Exceptional customer service and secure packaging. 
+                    Will definitely shop again!"
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">R</div>
+                    <div class="author-info">
+                        <h4>Rahul Mehta</h4>
+                        <span>Delhi</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="section newsletter-section">
+    <div class="container">
+        <div class="newsletter-content animate-on-scroll">
+            <div class="newsletter-text">
+                <span class="section-subtitle">Stay Updated</span>
+                <h2>Join Our Exclusive List</h2>
+                <p>
+                    Subscribe to receive updates on new arrivals, special offers, 
+                    and styling tips from our fashion experts.
+                </p>
+            </div>
+            <form class="newsletter-form" onsubmit="handleNewsletterSubmit(event)">
+                <div class="newsletter-input-group">
+                    <input type="email" placeholder="Enter your email address" required>
+                    <button type="submit" class="btn btn-primary">
+                        <span>Subscribe</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <p class="newsletter-note">
+                    <i class="fas fa-lock"></i>
+                    We respect your privacy. Unsubscribe at any time.
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize hero carousel
+    document.addEventListener('DOMContentLoaded', function() {
+        initHeroCarousel();
+        initArrivalsCarousel();
+    });
+</script>
+{% endblock %}
